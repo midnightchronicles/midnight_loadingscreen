@@ -3,7 +3,7 @@ game 'gta5'
 
 author 'Midnight'
 description 'Midnight Loading Screen'
-version '1.0.4'
+version '1.0.5'
 
 loadscreen 'web/index.html'
 loadscreen_cursor 'yes'
