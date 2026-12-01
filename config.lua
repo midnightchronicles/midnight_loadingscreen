@@ -8,7 +8,6 @@ Config = {}
 
     Default palette: "Sodium Streetlight" — warm amber accent on asphalt night.
 ]]
-
 Config.Theme = {
     -- Main accent — progress bar, active tabs, primary controls
     accent = '#e8a838',
