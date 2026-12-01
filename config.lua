@@ -33,16 +33,12 @@ Config.Theme = {
     -- Stat icon colours (top HUD)
     police = '#6ba8f7',
     police_rgb = '91, 156, 245',
-
     ems = '#f48fb1',
     ems_rgb = '240, 98, 146',
-
     mechanic = '#ffca68',
     mechanic_rgb = '255, 183, 77',
-
     staff_stat = '#8fd694',
     staff_stat_rgb = '129, 199, 132',
-
     connecting = '#4dd0e1',
     connecting_rgb = '77, 208, 225',
 
