@@ -10,6 +10,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    window.midnightDesign = function (design) {
+      var root = document.documentElement;
+      if (root.hasAttribute("data-design") || !/^(sidebar|cinematic|focus|dispatch)$/.test(design)) return;
+      root.setAttribute("data-design", design);
+      var href = "designs/" + design + ".css";
+      if (document.readyState === "loading" && !document.body) {
+        document.write('<link rel="stylesheet" href="' + href + '" />');
+      } else {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    };
+    window.midnightDesign(window.nuiHandoverData && window.nuiHandoverData.design);
+  </script>
 </head>
 <body>
   <div class="background" id="background">
@@ -125,7 +142,7 @@
           </button>
         </div>
 
-        <p class="shortcut-hint hidden" id="shortcut-hint">Click player, then Space · ← → · M</p>
+        <p class="shortcut-hint hidden" id="shortcut-hint">Click player, then Space · ← → · ↑ ↓ · M</p>
 
         <div class="volume-row">
           <button type="button" class="control-btn control-btn-volume" id="btn-mute" title="Mute / Unmute" aria-label="Mute or unmute">
@@ -167,6 +184,10 @@
         <div class="progress-fill" id="progress-fill"></div>
       </div>
       <span class="progress-percent" id="progress-percent" aria-hidden="true">0%</span>
+    </div>
+    <div class="slow-load-notice" id="slow-load-notice" role="status" aria-live="polite" hidden>
+      <p class="slow-load-title" id="slow-load-title">Still working on it</p>
+      <p class="slow-load-text" id="slow-load-text"></p>
     </div>
   </footer>
 

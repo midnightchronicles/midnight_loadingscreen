@@ -1,22 +1,37 @@
 Config = {}
 
 --[[
-    THEME COLOURS — edit these to rebrand the whole loadscreen.
+    LAYOUT DESIGN — changes the whole layout and look of the loadscreen.
+    Every design uses the same music, staff, rules, updates and Config.Theme below.
+
+    'default'    Floating panels: stats top, staff left, music right, progress bottom
+    'sidebar'    One solid full-height column on the left, scenery on the right
+    'cinematic'  Letterbox bars: stats + music in the top bar, title + progress in the bottom bar
+    'focus'      Giant centred server name, small staff + music cards in the bottom corners
+    'dispatch'   Police MDT terminal: monospace, square edges, segmented progress bar
+]]
+Config.Design = 'default'
+
+--[[
+    THEME COLOURS — one palette that works on every design.
     Use hex (#e8a838) for solid colours.
-    Use "R, G, B" (no rgb()) for *_rgb values — used for transparency tints.
     Use rgba(...) strings where noted.
+    *_rgb values are optional: they are worked out automatically from the matching hex colour.
+
+    Per-design tweaks: add a table under `designs` keyed by design name.
+    Only the keys you list are changed, everything else falls back to the base theme.
 
     Default palette: "Sodium Streetlight" — warm amber accent on asphalt night.
 ]]
+
 Config.Theme = {
     -- Main accent — progress bar, active tabs, primary controls
     accent = '#e8a838',
-    accent_rgb = '232, 168, 56',
 
-    -- Full-page background behind the slideshow
+    -- Full-page background behind the slideshow (also tints overlays and letterbox bars)
     background = '#0e0c0a',
 
-    -- Panel surfaces (stats bar, staff panel, music player)
+    -- Panel surfaces (stats bar, staff panel, music player, sidebar column)
     glass_bg = 'rgba(20, 17, 13, 0.86)',
     glass_border = 'rgba(255, 255, 255, 0.08)',
     glass_highlight = 'rgba(255, 255, 255, 0.05)',
@@ -30,17 +45,12 @@ Config.Theme = {
     stats_gradient_mid = 'rgba(20, 17, 13, 0.92)',
     stats_gradient_end = 'rgba(20, 17, 13, 0.92)',
 
-    -- Stat icon colours (top HUD)
+    -- Stat colours (top HUD)
     police = '#6ba8f7',
-    police_rgb = '91, 156, 245',
     ems = '#f48fb1',
-    ems_rgb = '240, 98, 146',
     mechanic = '#ffca68',
-    mechanic_rgb = '255, 183, 77',
     staff_stat = '#8fd694',
-    staff_stat_rgb = '129, 199, 132',
     connecting = '#4dd0e1',
-    connecting_rgb = '77, 208, 225',
 
     -- Side panel tabs
     tab_inactive_bg = 'rgba(255, 255, 255, 0.04)',
@@ -57,4 +67,16 @@ Config.Theme = {
     -- Owner highlight card (neutral lift — role badge carries hierarchy)
     owner_card_bg = 'rgba(255, 255, 255, 0.04)',
     owner_card_border = 'rgba(255, 255, 255, 0.1)',
+
+    -- Optional per-design overrides (examples, uncomment to use)
+    designs = {
+        -- dispatch = {
+        --     accent = '#7fd18b',
+        --     tab_active_bg = 'rgba(127, 209, 139, 0.12)',
+        --     tab_active_border = 'rgba(127, 209, 139, 0.3)',
+        -- },
+        -- cinematic = {
+        --     background = '#000000',
+        -- },
+    },
 }

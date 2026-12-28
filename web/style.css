@@ -2,6 +2,7 @@
   --accent: #e8a838;
   --accent-rgb: 232, 168, 56;
   --background: #0e0c0a;
+  --background-rgb: 14, 12, 10;
   --glass-bg: rgba(20, 17, 13, 0.86);
   --hud-dim-opacity: 0.85;
   --hud-surface-bg: rgba(20, 17, 13, 0.78);
@@ -79,6 +80,12 @@
   padding: 0;
 }
 
+html.loadscreen-fade-out,
+html.loadscreen-fade-out body {
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
 html,
 body {
   width: 100%;
@@ -149,15 +156,15 @@ body {
   background:
     radial-gradient(
       ellipse 80% 60% at 50% 45%,
-      rgba(232, 168, 56, 0.06) 0%,
+      rgba(var(--accent-rgb), 0.06) 0%,
       transparent 55%
     ),
     linear-gradient(
       180deg,
-      rgba(14, 12, 9, 0.22) 0%,
-      rgba(14, 12, 9, 0.06) 45%,
-      rgba(14, 12, 9, 0.42) 78%,
-      rgba(14, 12, 9, 0.88) 100%
+      rgba(var(--background-rgb), 0.22) 0%,
+      rgba(var(--background-rgb), 0.06) 45%,
+      rgba(var(--background-rgb), 0.42) 78%,
+      rgba(var(--background-rgb), 0.88) 100%
     );
   pointer-events: none;
 }
@@ -166,10 +173,11 @@ body {
   background:
     radial-gradient(
       ellipse 70% 50% at 50% 40%,
-      rgba(232, 168, 56, 0.08) 0%,
+      rgba(var(--accent-rgb), 0.08) 0%,
       transparent 60%
     ),
-    linear-gradient(165deg, #0e0c0a 0%, #16120e 42%, #0e0c0a 100%);
+    linear-gradient(165deg, transparent 0%, rgba(255, 255, 255, 0.03) 42%, transparent 100%),
+    var(--background);
 }
 
 .background.background--fallback .bg-layer {
@@ -181,14 +189,14 @@ body {
   background:
     radial-gradient(
       ellipse 70% 50% at 50% 40%,
-      rgba(232, 168, 56, 0.06) 0%,
+      rgba(var(--accent-rgb), 0.06) 0%,
       transparent 60%
     ),
     linear-gradient(
       180deg,
-      rgba(14, 12, 9, 0.18) 0%,
-      rgba(14, 12, 9, 0.4) 55%,
-      rgba(14, 12, 9, 0.82) 100%
+      rgba(var(--background-rgb), 0.18) 0%,
+      rgba(var(--background-rgb), 0.4) 55%,
+      rgba(var(--background-rgb), 0.82) 100%
     );
 }
 
@@ -1281,9 +1289,9 @@ body {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(14, 12, 9, 0.94) 0%,
-    rgba(14, 12, 9, 0.72) 45%,
-    rgba(14, 12, 9, 0) 100%
+    rgba(var(--background-rgb), 0.94) 0%,
+    rgba(var(--background-rgb), 0.72) 45%,
+    rgba(var(--background-rgb), 0) 100%
   );
   pointer-events: none;
   z-index: -1;
@@ -1319,6 +1327,48 @@ body {
   text-wrap: balance;
   max-width: 42ch;
   overflow-wrap: anywhere;
+}
+
+.slow-load-notice {
+  width: 100%;
+  max-width: min(92vw, 36rem);
+  padding: var(--space-3) var(--space-4);
+  background: var(--hud-surface-bg);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  border-radius: var(--radius-card);
+  text-align: center;
+  animation: slowLoadIn 0.45s var(--ease-out) both;
+}
+
+.slow-load-notice[hidden] {
+  display: none;
+}
+
+.slow-load-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+
+.slow-load-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--text-secondary-strong);
+  text-wrap: pretty;
+}
+
+@keyframes slowLoadIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slow-load-notice {
+    animation: none;
+  }
 }
 
 .progress-wrapper {
@@ -1568,4 +1618,51 @@ body {
     width: 18px;
     height: 18px;
   }
+}
+
+/* Alternate designs (web/designs/*.css) place the HUD on a body grid instead of fixed corners */
+html[data-design] body {
+  display: grid;
+}
+
+html[data-design] script {
+  display: none;
+}
+
+html[data-design] .stats-bar,
+html[data-design] .staff-panel,
+html[data-design] .video-panel,
+html[data-design] .video-panel.audio-mode,
+html[data-design] .video-panel.video-mode {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  animation: designFadeIn 0.5s var(--ease-out) both;
+}
+
+html[data-design] .footer {
+  display: contents;
+}
+
+html[data-design] .footer-brand,
+html[data-design] .progress-wrapper,
+html[data-design] .slow-load-notice {
+  position: relative;
+  z-index: var(--z-footer);
+  animation: designFadeIn 0.5s var(--ease-out) 0.1s both;
+}
+
+html[data-design] .panel-views {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+@keyframes designFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }

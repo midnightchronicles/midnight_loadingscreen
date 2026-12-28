@@ -1,0 +1,237 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+/* Dispatch — police MDT terminal: monospace, square edges, segmented progress */
+html[data-design="dispatch"] {
+  --font-display: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --panel-radius: 0;
+  --radius-card: 0;
+  --radius-control: 0;
+  --radius-pill: 0;
+  --dispatch-line: rgba(var(--accent-rgb), 0.35);
+}
+
+html[data-design="dispatch"] body {
+  grid-template-columns: var(--hud-inset) clamp(18rem, 24vw, 23rem) minmax(0, 1fr) clamp(16rem, 21vw, 20rem) var(--hud-inset);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    ". name stats stats ."
+    ". panel notice music ."
+    ". log log log ."
+    ". bar bar bar .";
+  column-gap: var(--space-5);
+  row-gap: var(--space-4);
+  padding-block: var(--hud-inset);
+}
+
+html[data-design="dispatch"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.16) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+html[data-design="dispatch"] .background-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--background-rgb), 0.6) 0%,
+    rgba(var(--background-rgb), 0.25) 40%,
+    rgba(var(--background-rgb), 0.85) 100%
+  );
+}
+
+html[data-design="dispatch"] .stats-label,
+html[data-design="dispatch"] .panel-tab,
+html[data-design="dispatch"] .staff-divider,
+html[data-design="dispatch"] .role-badge,
+html[data-design="dispatch"] .info-card-date,
+html[data-design="dispatch"] .info-card-current-badge,
+html[data-design="dispatch"] .slow-load-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Header line: name left, stats right, one shared rule underneath */
+html[data-design="dispatch"] .footer-brand {
+  display: contents;
+}
+
+html[data-design="dispatch"] .server-name,
+html[data-design="dispatch"] .progress-status {
+  position: relative;
+  z-index: var(--z-footer);
+}
+
+html[data-design="dispatch"] .server-name,
+html[data-design="dispatch"] .stats-bar {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--dispatch-line);
+}
+
+html[data-design="dispatch"] .server-name {
+  grid-area: name;
+  gap: var(--space-3);
+  margin-right: calc(var(--space-5) * -1);
+  padding-right: var(--space-5);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-design="dispatch"] .server-name::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--accent);
+}
+
+html[data-design="dispatch"] .stats-bar {
+  grid-area: stats;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding-inline: 0;
+  padding-top: 0;
+  background: transparent;
+  border-top: none;
+  border-inline: none;
+  box-shadow: none;
+  opacity: 1;
+}
+
+html[data-design="dispatch"] .stats-bar.stats-bar--ready .stats-jobs {
+  width: auto;
+  flex-wrap: nowrap;
+}
+
+html[data-design="dispatch"] .stats-item .stats-label {
+  font-size: var(--text-xs);
+}
+
+html[data-design="dispatch"] .stats-item .stats-label::before {
+  border-radius: 0;
+}
+
+/* Side consoles */
+html[data-design="dispatch"] .staff-panel,
+html[data-design="dispatch"] .media-shell {
+  background: var(--hud-surface-bg);
+  border: 1px solid var(--dispatch-line);
+  box-shadow: none;
+}
+
+html[data-design="dispatch"] .staff-panel {
+  grid-area: panel;
+}
+
+html[data-design="dispatch"] .video-panel {
+  grid-area: music;
+  align-self: start;
+}
+
+html[data-design="dispatch"] .panel-tab {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+html[data-design="dispatch"] .panel-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+
+html[data-design="dispatch"] .avatar,
+html[data-design="dispatch"] .avatar-fallback {
+  border-radius: 0;
+}
+
+html[data-design="dispatch"] .member-name,
+html[data-design="dispatch"] .info-card-title {
+  font-size: var(--text-md);
+}
+
+html[data-design="dispatch"] .info-card-text {
+  font-size: var(--text-sm);
+}
+
+html[data-design="dispatch"] .slow-load-notice {
+  grid-area: notice;
+  align-self: end;
+  justify-self: center;
+  border-color: var(--dispatch-line);
+  text-align: left;
+}
+
+/* Bottom console: status log with caret, segmented bar */
+html[data-design="dispatch"] .progress-status {
+  grid-area: log;
+  max-width: none;
+  text-align: left;
+  font-size: var(--text-md);
+  text-wrap: wrap;
+}
+
+html[data-design="dispatch"] .progress-status::before {
+  content: "> ";
+  color: var(--accent);
+}
+
+html[data-design="dispatch"] .progress-status::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.25em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: dispatchCaret 1s steps(1) infinite;
+}
+
+@keyframes dispatchCaret {
+  50% { opacity: 0; }
+}
+
+html[data-design="dispatch"] .progress-wrapper {
+  grid-area: bar;
+  max-width: none;
+}
+
+html[data-design="dispatch"] .progress-track {
+  position: relative;
+  height: 14px;
+  border: 1px solid var(--dispatch-line);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)),
+    var(--background);
+}
+
+html[data-design="dispatch"] .progress-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    var(--background) 10px 13px
+  );
+}
+
+html[data-design="dispatch"] .progress-percent {
+  font-weight: 600;
+  color: var(--accent);
+}

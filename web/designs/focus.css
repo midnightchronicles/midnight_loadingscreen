@@ -1,0 +1,132 @@
+/* Focus — giant centred server name, everything else pushed to the edges */
+html[data-design="focus"] body {
+  grid-template-columns: var(--hud-inset) minmax(0, 1fr) minmax(0, 1fr) var(--hud-inset);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    ". stats stats ."
+    ". . . ."
+    ". brand brand ."
+    ". progress progress ."
+    ". notice notice ."
+    ". . . ."
+    ". panel music .";
+  row-gap: var(--space-5);
+  padding-block: var(--hud-inset);
+}
+
+html[data-design="focus"] .background-overlay {
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 50% 50%,
+      rgba(var(--background-rgb), 0.62) 0%,
+      rgba(var(--background-rgb), 0.2) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(var(--background-rgb), 0.45) 0%,
+      transparent 25%,
+      transparent 70%,
+      rgba(var(--background-rgb), 0.7) 100%
+    );
+}
+
+/* Stats as a quiet line of text */
+html[data-design="focus"] .stats-bar {
+  grid-area: stats;
+  justify-self: center;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+html[data-design="focus"] .stats-bar.stats-bar--ready .stats-jobs {
+  width: auto;
+  flex-wrap: nowrap;
+}
+
+/* The billboard */
+html[data-design="focus"] .footer-brand {
+  grid-area: brand;
+  justify-self: center;
+  max-width: min(90vw, 60rem);
+  gap: var(--space-4);
+}
+
+html[data-design="focus"] .footer-brand::before {
+  content: "";
+  width: 3rem;
+  height: 3px;
+  background: var(--accent);
+}
+
+html[data-design="focus"] .server-name {
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  max-width: 18ch;
+}
+
+html[data-design="focus"] .progress-status {
+  font-size: var(--text-lead);
+}
+
+html[data-design="focus"] .progress-wrapper {
+  grid-area: progress;
+  justify-self: center;
+  width: min(36rem, 70vw);
+}
+
+html[data-design="focus"] .progress-track {
+  height: 2px;
+}
+
+html[data-design="focus"] .slow-load-notice {
+  grid-area: notice;
+  justify-self: center;
+}
+
+/* Corner cards */
+html[data-design="focus"] .staff-panel {
+  --panel-content-height: clamp(9rem, 24vh, 14rem);
+  grid-area: panel;
+  justify-self: start;
+  align-self: end;
+  width: clamp(18rem, 24vw, 22rem);
+}
+
+html[data-design="focus"] .panel-views {
+  flex: 0 0 auto;
+  height: var(--panel-content-height);
+}
+
+html[data-design="focus"] .video-panel,
+html[data-design="focus"] .video-panel.audio-mode {
+  grid-area: music;
+  justify-self: end;
+  align-self: end;
+  width: clamp(16rem, 20vw, 19.5rem);
+}
+
+html[data-design="focus"] .video-panel.video-mode {
+  width: clamp(18rem, 24vw, 22rem);
+}
+
+@media (max-height: 760px) {
+  html[data-design="focus"] body {
+    row-gap: var(--space-3);
+  }
+
+  html[data-design="focus"] .server-name {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  html[data-design="focus"] .shortcut-hint {
+    display: none;
+  }
+}

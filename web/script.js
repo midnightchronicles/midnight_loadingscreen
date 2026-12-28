@@ -52,6 +52,7 @@
     accent: "--accent",
     accent_rgb: "--accent-rgb",
     background: "--background",
+    background_rgb: "--background-rgb",
     glass_bg: "--glass-bg",
     glass_border: "--glass-border",
     glass_highlight: "--glass-highlight",
@@ -100,9 +101,9 @@
     );
     const serverNameEl = document.getElementById("server-name");
     if (serverNameEl) {
-      serverNameEl.textContent = cfg.serverName || "Midnight Chronicles";
+      serverNameEl.textContent = cfg.serverName || "Midnight Loading Screen";
     }
-    document.title = (cfg.serverName || "Midnight Chronicles") + " — Loading";
+    document.title = (cfg.serverName || "Midnight Loading Screen") + " — Loading";
   }
 
   function getTheme() {
@@ -895,38 +896,86 @@
         }
       }
 
+      let musicKeysArmed = false;
+      let lastShortcut = "";
+      let lastShortcutAt = 0;
+
+      function armMusicKeys() {
+        musicKeysArmed = true;
+      }
+
       function isMusicFocused() {
         const active = document.activeElement;
         return !!(active && panel.contains(active));
       }
 
-      document.addEventListener("keydown", function (event) {
+      panel.addEventListener("pointerdown", armMusicKeys);
+      panel.addEventListener("focusin", armMusicKeys);
+
+      function handleMusicShortcut(event) {
         const active = document.activeElement;
-        if (active) {
-          const tag = active.tagName;
-          if (tag === "INPUT" || tag === "TEXTAREA" || active.isContentEditable) {
-            return;
-          }
+        if (active && (active.tagName === "TEXTAREA" || active.isContentEditable)) {
+          return;
+        }
+        if (active && active.tagName === "INPUT" && active.id !== "volume-slider") {
+          return;
         }
         if (panel.classList.contains("hidden")) return;
-        if (!isMusicFocused()) return;
+        if (!musicKeysArmed && !isMusicFocused()) return;
 
-        if (event.code === "Space") {
-          event.preventDefault();
+        const code = event.code || "";
+        const key = event.key || "";
+        const stamp = code || key;
+        const now = Date.now();
+        if (stamp && stamp === lastShortcut && now - lastShortcutAt < 80) return;
+
+        if (code === "Space" || key === " " || key === "Spacebar") {
+          if (event.preventDefault) event.preventDefault();
+          lastShortcut = stamp;
+          lastShortcutAt = now;
           btnPlay.click();
           dismissShortcutHint();
-        } else if (event.code === "ArrowLeft" && tracks.length > 1) {
-          event.preventDefault();
+        } else if ((code === "ArrowLeft" || key === "ArrowLeft") && tracks.length > 1) {
+          if (event.preventDefault) event.preventDefault();
+          lastShortcut = stamp;
+          lastShortcutAt = now;
           btnPrev.click();
           dismissShortcutHint();
-        } else if (event.code === "ArrowRight" && tracks.length > 1) {
-          event.preventDefault();
+        } else if ((code === "ArrowRight" || key === "ArrowRight") && tracks.length > 1) {
+          if (event.preventDefault) event.preventDefault();
+          lastShortcut = stamp;
+          lastShortcutAt = now;
           btnNext.click();
           dismissShortcutHint();
-        } else if (event.key === "m" || event.key === "M") {
+        } else if (code === "ArrowUp" || key === "ArrowUp") {
+          if (event.preventDefault) event.preventDefault();
+          lastShortcut = stamp;
+          lastShortcutAt = now;
+          setVolumeLevel((isMuted ? 0 : volume) + 0.05);
+          dismissShortcutHint();
+        } else if (code === "ArrowDown" || key === "ArrowDown") {
+          if (event.preventDefault) event.preventDefault();
+          lastShortcut = stamp;
+          lastShortcutAt = now;
+          setVolumeLevel((isMuted ? 0 : volume) - 0.05);
+          dismissShortcutHint();
+        } else if (key === "m" || key === "M" || code === "KeyM") {
+          lastShortcut = stamp;
+          lastShortcutAt = now;
           if (btnMute) btnMute.click();
           dismissShortcutHint();
         }
+      }
+
+      document.addEventListener("keydown", handleMusicShortcut);
+      window.addEventListener("message", function (event) {
+        const data = event.data;
+        if (!data || data.eventName !== "loadscreenKey") return;
+        handleMusicShortcut({
+          code: data.code,
+          key: data.key,
+          preventDefault: function () {},
+        });
       });
     }
 
@@ -1189,7 +1238,33 @@
         if (status) {
           status.textContent = cfg.extraDelayMessage || "Getting your character ready. You're almost in.";
         }
+        scheduleSlowLoadNotice();
       }
+    }
+
+    function scheduleSlowLoadNotice() {
+      const notice = document.getElementById("slow-load-notice");
+      const title = document.getElementById("slow-load-title");
+      const text = document.getElementById("slow-load-text");
+      if (!notice || !text) return;
+
+      const delay = typeof cfg.slowLoadDelay === "number" && cfg.slowLoadDelay >= 0
+        ? cfg.slowLoadDelay
+        : 20000;
+
+      setTimeout(showSlowLoadNotice, delay);
+    }
+
+    function showSlowLoadNotice() {
+      const notice = document.getElementById("slow-load-notice");
+      const title = document.getElementById("slow-load-title");
+      const text = document.getElementById("slow-load-text");
+      if (!notice || !text) return;
+
+      if (title && cfg.slowLoadTitle) title.textContent = cfg.slowLoadTitle;
+      text.textContent = cfg.slowLoadMessage ||
+        "If this is your first time joining, or you've recently cleared your cache, we're preparing the city's resources on your system. This can take up to 5 minutes. Thanks for your patience, it's only this slow the first time.";
+      notice.hidden = false;
     }
 
     window.addEventListener("message", function (event) {
@@ -1198,22 +1273,13 @@
 
       if (data.eventName === "loadProgress") {
         update(clampFraction(data.loadFraction));
+      } else if (data.eventName === "showSlowLoad") {
+        showSlowLoadNotice();
+      } else if (data.eventName === "handoffFade") {
+        document.documentElement.classList.add("loadscreen-fade-out");
       }
     });
 
-    window.addEventListener("message", function (event) {
-      let data = event.data;
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch (err) {
-          return;
-        }
-      }
-      if (data && data.eventName === "applyTheme" && data.theme) {
-        applyTheme(data.theme);
-      }
-    });
   }
 
   function boot() {
@@ -1224,6 +1290,9 @@
       return;
     }
 
+    if (window.midnightDesign && window.nuiHandoverData) {
+      window.midnightDesign(window.nuiHandoverData.design);
+    }
     applyTheme(getTheme());
     applyConfig(cfg);
     initServerStats();

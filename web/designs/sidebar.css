@@ -1,0 +1,173 @@
+/* Sidebar — one solid full-height column on the left, scenery on the right */
+html[data-design="sidebar"] {
+  --sb-width: clamp(20rem, 27vw, 26rem);
+  --sb-pad: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+html[data-design="sidebar"] body {
+  grid-template-columns: var(--sb-pad) calc(var(--sb-width) - var(--sb-pad) * 2) var(--sb-pad) minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    ". brand . ."
+    ". progress . ."
+    ". stats . ."
+    ". panel . ."
+    ". music . notice";
+  row-gap: var(--space-5);
+  padding-block: var(--sb-pad);
+}
+
+html[data-design="sidebar"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sb-width);
+  z-index: 1;
+  background: var(--glass-bg);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.28);
+}
+
+html[data-design="sidebar"] .background-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--background-rgb), 0.55) 0%,
+    rgba(var(--background-rgb), 0) 45%,
+    rgba(var(--background-rgb), 0.35) 100%
+  );
+}
+
+/* Brand + progress lead the column */
+html[data-design="sidebar"] .footer-brand {
+  grid-area: brand;
+  align-items: flex-start;
+  text-align: left;
+  max-width: none;
+  gap: var(--space-1);
+}
+
+html[data-design="sidebar"] .server-name {
+  font-size: clamp(2rem, 2.8vw, 2.75rem);
+  line-height: 1;
+}
+
+html[data-design="sidebar"] .progress-status {
+  font-size: var(--text-base);
+  color: var(--text-secondary-strong);
+  min-height: calc(var(--leading-relaxed) * 2em);
+}
+
+html[data-design="sidebar"] .progress-wrapper {
+  grid-area: progress;
+  max-width: none;
+  gap: var(--space-3);
+}
+
+html[data-design="sidebar"] .progress-track {
+  height: 6px;
+  border-radius: 0;
+}
+
+html[data-design="sidebar"] .progress-fill {
+  border-radius: 0;
+}
+
+/* Panels lose their own surfaces and sit flat in the column */
+html[data-design="sidebar"] .stats-bar,
+html[data-design="sidebar"] .staff-panel,
+html[data-design="sidebar"] .media-shell {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+}
+
+html[data-design="sidebar"] .stats-bar,
+html[data-design="sidebar"] .staff-panel,
+html[data-design="sidebar"] .video-panel {
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--glass-border);
+}
+
+html[data-design="sidebar"] .stats-bar {
+  grid-area: stats;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+html[data-design="sidebar"] .stats-glance {
+  justify-content: flex-start;
+  gap: var(--space-7);
+}
+
+html[data-design="sidebar"] .stats-item-primary {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0;
+}
+
+html[data-design="sidebar"] .stats-item-primary .stats-value {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+html[data-design="sidebar"] .stats-bar.stats-bar--ready .stats-jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+html[data-design="sidebar"] .stats-item-compact {
+  justify-content: space-between;
+}
+
+html[data-design="sidebar"] .stats-scanning {
+  text-align: left;
+}
+
+html[data-design="sidebar"] .staff-panel {
+  grid-area: panel;
+}
+
+html[data-design="sidebar"] .video-panel {
+  grid-area: music;
+}
+
+html[data-design="sidebar"] .video-controls {
+  padding: 0;
+  gap: var(--space-3);
+}
+
+html[data-design="sidebar"] .transport-row {
+  justify-content: flex-start;
+}
+
+html[data-design="sidebar"] .shortcut-hint {
+  text-align: left;
+}
+
+html[data-design="sidebar"] .slow-load-notice {
+  grid-area: notice;
+  align-self: end;
+  justify-self: end;
+  max-width: 26rem;
+  margin-right: var(--hud-inset);
+  text-align: left;
+}
+
+@media (max-height: 760px) {
+  html[data-design="sidebar"] body {
+    row-gap: var(--space-3);
+  }
+
+  html[data-design="sidebar"] .stats-bar,
+  html[data-design="sidebar"] .staff-panel,
+  html[data-design="sidebar"] .video-panel {
+    padding-top: var(--space-3);
+  }
+
+  html[data-design="sidebar"] .shortcut-hint {
+    display: none;
+  }
+}
